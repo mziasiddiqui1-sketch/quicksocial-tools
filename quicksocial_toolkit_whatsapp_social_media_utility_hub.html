@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickSocial Toolkit — Free WhatsApp & Social Media Utility Hub</title>
+  <meta name="description" content="100% Free All-in-One WhatsApp & Social Media Utility Hub: Direct WhatsApp Chat, YouTube HD Thumbnail Downloader, Custom QR Code Generator, Stylish Fonts & Bio Formatter." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRCode.js via CDN for 100% Client-Side QR Code Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Minimal Utility CSS for Scrollbar & QR Canvas -->
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    #qr-preview-box img,
+    #qr-preview-box canvas {
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto !important;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Branding, Guidelines, Privacy, Contact, Theme)    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#top" onclick="switchTab('all')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+            QuickSocial
+          </span>
+          <span class="hidden sm:inline-block ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/15 to-indigo-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            Toolkit
+          </span>
+        </div>
+      </a>
+
+      <!-- Right Navigation Links + Dark Mode Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          onclick="openModal('modal-guidelines')"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition-colors"
+        >
+          Guidelines
+        </button>
+
+        <button
+          type="button"
+          onclick="openModal('modal-privacy')"
+          class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition-colors"
+        >
+          Privacy
+        </button>
+
+        <button
+          type="button"
+          onclick="openModal('modal-contact')"
+          class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:hover:bg-emerald-900/80 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80 transition-colors"
+        >
+          Contact Us
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle Dark or Light Mode"
+          title="Toggle Dark / Light Mode"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        >
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TOOL NAVIGATION TABS (Mobile-Scrollable Pill Bar)                   -->
+    <!-- =================================================================== -->
+    <nav aria-label="Tool Navigation" class="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/70">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('all')" data-tab="all" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>⚡</span> All Tools
+        </button>
+        <button onclick="switchTab('wa')" data-tab="wa" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>💬</span> WA Direct Chat
+        </button>
+        <button onclick="switchTab('yt')" data-tab="yt" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>🎬</span> YT Thumbnail
+        </button>
+        <button onclick="switchTab('qr')" data-tab="qr" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>📱</span> QR Generator
+        </button>
+        <button onclick="switchTab('fonts')" data-tab="fonts" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>✨</span> Stylish Fonts
+        </button>
+        <button onclick="switchTab('bio')" data-tab="bio" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>#️⃣</span> Bio &amp; Hashtags
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TOP AD MONETIZATION SLOT (AdSense / Adsterra Ready)                   -->
+  <!-- ===================================================================== -->
+  <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-5">
+    <div id="ad-slot-top" class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-100/70 dark:bg-slate-900/50 flex flex-col items-center justify-center text-center p-3">
+      <!-- PASTE GOOGLE ADSENSE OR ADSTERRA BANNER CODE HERE -->
+      <span class="text-[11px] uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-500">
+        Advertisement Slot • 728×90 / Responsive Banner
+      </span>
+      <span class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+        AdSense / Adsterra Ready
+      </span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HERO BANNER                                                           -->
+  <!-- ===================================================================== -->
+  <section class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 pb-2">
+    <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-6 sm:p-8 shadow-xl border border-slate-800 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-3">
+            <span>🚀</span> 100% Free • Private • Browser-Based
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            QuickSocial Toolkit — WhatsApp &amp; Social Media Utility Hub
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">
+            Message unsaved WhatsApp numbers, download HD YouTube thumbnails, generate Wi-Fi &amp; WA QR codes, and format stylish bios—zero sign-up required.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button onclick="openModal('modal-guidelines')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all">
+            📖 How to Use (Guidelines)
+          </button>
+          <button onclick="openModal('modal-contact')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition-all">
+            ✉️ Contact Us
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN TOOLS CONTAINER                                                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- TOOL 1: DIRECT WHATSAPP CHAT & LINK GENERATOR                       -->
+    <!-- =================================================================== -->
+    <section id="tool-wa" class="tool-section bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/90 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+            💬
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Direct WhatsApp Chat &amp; Link Generator
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Start a WhatsApp chat without saving the contact, or create a shareable bio link.
+            </p>
+          </div>
+        </div>
+        <span class="self-start sm:self-center text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+          Auto-Cleans Leading Zeros
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+        <!-- Input Column -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <!-- Country Code Dropdown -->
+            <div class="sm:col-span-5">
+              <label for="wa-country" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                Country Code
+              </label>
+              <select
+                id="wa-country"
+                onchange="handleWaCountryChange()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="92" selected>🇵🇰 Pakistan (+92)</option>
+                <option value="971">🇦🇪 UAE (+971)</option>
+                <option value="966">🇸🇦 Saudi Arabia (+966)</option>
+                <option value="44">🇬🇧 UK (+44)</option>
+                <option value="1">🇺🇸 USA / Canada (+1)</option>
+                <option value="91">🇮🇳 India (+91)</option>
+                <option value="90">🇹🇷 Turkey (+90)</option>
+                <option value="custom">🌐 Custom Code...</option>
+              </select>
+            </div>
+
+            <!-- Custom Country Code Input -->
+            <div id="wa-custom-code-wrap" class="sm:col-span-3 hidden">
+              <label for="wa-custom-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                Code
+              </label>
+              <input
+                id="wa-custom-code"
+                type="text"
+                inputmode="numeric"
+                placeholder="e.g. 60"
+                oninput="updateWaPreview()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <!-- Phone Number Input -->
+            <div id="wa-phone-wrap" class="sm:col-span-7">
+              <label for="wa-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                Phone Number
+              </label>
+              <input
+                id="wa-phone"
+                type="tel"
+                inputmode="tel"
+                placeholder="e.g. 0300-1234567"
+                oninput="updateWaPreview()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <!-- Quick Template Chips -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+              Quick Message Templates (Tap to Fill)
+            </span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setWaTemplate('Assalam-o-Alaikum!')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                Assalam-o-Alaikum!
+              </button>
+              <button type="button" onclick="setWaTemplate('Price aur details bhej dein')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                Price aur details bhej dein
+              </button>
+              <button type="button" onclick="setWaTemplate('Location share kar dein')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                Location share kar dein
+              </button>
+              <button type="button" onclick="setWaTemplate('Order confirm karna hai')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors">
+                Order confirm karna hai
+              </button>
+            </div>
+          </div>
+
+          <!-- Pre-filled Message Textarea -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="wa-message" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                Pre-filled Message (Optional)
+              </label>
+              <button type="button" onclick="document.getElementById('wa-message').value=''; updateWaPreview();" class="text-xs text-slate-400 hover:text-rose-500 transition-colors">
+                Clear
+              </button>
+            </div>
+            <textarea
+              id="wa-message"
+              rows="3"
+              placeholder="Write your message here..."
+              oninput="updateWaPreview()"
+              class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Live Link Preview & Action Buttons -->
+        <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-5 space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Formatted Number &amp; Link
+              </span>
+              <span id="wa-clean-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                +92 ...
+              </span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <p class="text-[11px] font-semibold text-slate-400 uppercase mb-1">Shareable WA Link (For Bio / Ads)</p>
+              <p id="wa-link-preview" class="text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 break-all select-all">
+                https://wa.me/92
+              </p>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Tip: Copy this link into your Instagram bio, TikTok profile, or Facebook page so customers can chat with you in one tap.
+            </p>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button
+              type="button"
+              onclick="openWhatsAppChat()"
+              class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+            >
+              <span>💬</span> Open WhatsApp Chat
+            </button>
+            <button
+              type="button"
+              onclick="copyShareableWaLink()"
+              class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2"
+            >
+              <span>🔗</span> Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 2: YOUTUBE HD THUMBNAIL DOWNLOADER                             -->
+    <!-- =================================================================== -->
+    <section id="tool-yt" class="tool-section bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950/90 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
+            🎬
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              YouTube HD Thumbnail Downloader
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Extract Full HD (1280×720), Standard (640×480), and HQ (480×360) thumbnails from any YouTube video or Shorts link.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="loadSampleYoutube()"
+          class="self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+        >
+          Try Sample Video
+        </button>
+      </div>
+
+      <!-- URL Input Bar -->
+      <div class="pt-6">
+        <label for="yt-url-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+          Paste YouTube Video or Shorts URL
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="yt-url-input"
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+            oninput="extractYoutubeThumbnails()"
+            class="flex-1 px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            type="button"
+            onclick="extractYoutubeThumbnails(true)"
+            class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all shrink-0"
+          >
+            Get Thumbnails
+          </button>
+        </div>
+        <p id="yt-status-msg" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+          Supports standard links, <code class="text-emerald-600 dark:text-emerald-400">youtu.be</code>, <code class="text-emerald-600 dark:text-emerald-400">/shorts/</code>, and <code class="text-emerald-600 dark:text-emerald-400">/embed/</code> URLs.
+        </p>
+      </div>
+
+      <!-- Thumbnail Preview Cards Grid -->
+      <div id="yt-results-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6 hidden"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 3: CUSTOM QR CODE GENERATOR (Link, WhatsApp, Wi-Fi)            -->
+    <!-- =================================================================== -->
+    <section id="tool-qr" class="tool-section bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950/90 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
+            📱
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Custom QR Code Generator
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Generate high-resolution QR codes for Websites, WhatsApp Direct Chat, or instant Wi-Fi login.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+        <!-- Left Configuration Column -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Sub-Tabs -->
+          <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <button type="button" onclick="switchQrMode('url')" data-qrmode="url" class="qr-mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">
+              🔗 Website / Text
+            </button>
+            <button type="button" onclick="switchQrMode('wa')" data-qrmode="wa" class="qr-mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400">
+              💬 WhatsApp QR
+            </button>
+            <button type="button" onclick="switchQrMode('wifi')" data-qrmode="wifi" class="qr-mode-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400">
+              📶 Wi-Fi QR
+            </button>
+          </div>
+
+          <!-- Sub-Tab 1: URL / Text -->
+          <div id="qr-form-url" class="qr-subform space-y-3">
+            <label for="qr-url-text" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Website URL or Plain Text
+            </label>
+            <input
+              id="qr-url-text"
+              type="text"
+              value="https://wa.me/923001234567"
+              placeholder="https://yourwebsite.com or any text..."
+              oninput="generateQrCode()"
+              class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <!-- Sub-Tab 2: WhatsApp QR -->
+          <div id="qr-form-wa" class="qr-subform hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label for="qr-wa-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  Country Code
+                </label>
+                <input
+                  id="qr-wa-code"
+                  type="text"
+                  value="92"
+                  placeholder="92"
+                  oninput="generateQrCode()"
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div class="sm:col-span-8">
+                <label for="qr-wa-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  WhatsApp Number
+                </label>
+                <input
+                  id="qr-wa-phone"
+                  type="tel"
+                  placeholder="0300-1234567"
+                  oninput="generateQrCode()"
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="qr-wa-msg" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                Pre-filled Message (Optional)
+              </label>
+              <input
+                id="qr-wa-msg"
+                type="text"
+                placeholder="Hello! I scanned your QR code."
+                oninput="generateQrCode()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <!-- Sub-Tab 3: Wi-Fi QR -->
+          <div id="qr-form-wifi" class="qr-subform hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="qr-wifi-ssid" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  Network Name (SSID)
+                </label>
+                <input
+                  id="qr-wifi-ssid"
+                  type="text"
+                  placeholder="e.g. Home_Fiber_5G"
+                  oninput="generateQrCode()"
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div>
+                <label for="qr-wifi-pass" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  Wi-Fi Password
+                </label>
+                <input
+                  id="qr-wifi-pass"
+                  type="text"
+                  placeholder="Enter Wi-Fi password"
+                  oninput="generateQrCode()"
+                  class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="qr-wifi-sec" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                Security Encryption
+              </label>
+              <select
+                id="qr-wifi-sec"
+                onchange="generateQrCode()"
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="WPA" selected>WPA / WPA2 (Most Common)</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">None (Open Network)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Customization Controls -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div>
+              <label for="qr-fg-color" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                Foreground
+              </label>
+              <div class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <input id="qr-fg-color" type="color" value="#0f172a" onchange="generateQrCode()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+                <span id="qr-fg-hex" class="text-xs font-mono text-slate-600 dark:text-slate-300 hidden sm:inline">#0F172A</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="qr-bg-color" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                Background
+              </label>
+              <div class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <input id="qr-bg-color" type="color" value="#ffffff" onchange="generateQrCode()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+                <span id="qr-bg-hex" class="text-xs font-mono text-slate-600 dark:text-slate-300 hidden sm:inline">#FFFFFF</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="qr-size" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                Resolution
+              </label>
+              <select
+                id="qr-size"
+                onchange="generateQrCode()"
+                class="w-full h-[46px] px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="200">200×200 px</option>
+                <option value="260" selected>260×260 px</option>
+                <option value="360">360×360 px</option>
+                <option value="512">512×512 HD</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live QR Preview & Download -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-6 text-center space-y-4">
+          <div class="p-4 bg-white rounded-2xl shadow-md border border-slate-200/70 inline-flex items-center justify-center">
+            <div id="qr-preview-box" class="flex items-center justify-center"></div>
+          </div>
+          <p id="qr-caption" class="text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">
+            Scan with any phone camera
+          </p>
+          <button
+            type="button"
+            onclick="downloadQrPng()"
+            class="w-full max-w-xs py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+          >
+            <span>⬇️</span> Download QR PNG
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 4: STYLISH BIO & FANCY FONTS GENERATOR                         -->
+    <!-- =================================================================== -->
+    <section id="tool-fonts" class="tool-section bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-950/90 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+            ✨
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Stylish Bio &amp; Fancy Fonts Generator
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Type your name, gaming tag, or bio to generate 19 copy-paste Unicode fonts &amp; gaming frames.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Text Input -->
+      <div class="pt-6">
+        <div class="relative">
+          <input
+            id="fancy-font-input"
+            type="text"
+            placeholder="Type your name or bio here..."
+            oninput="renderFancyFonts()"
+            class="w-full px-4 py-3.5 pr-20 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            type="button"
+            onclick="document.getElementById('fancy-font-input').value=''; renderFancyFonts();"
+            class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-colors"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Generated Fonts Grid -->
+      <div id="fancy-fonts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 5: SOCIAL BIO FORMATTER & VIRAL HASHTAG PACKS                  -->
+    <!-- =================================================================== -->
+    <section id="tool-bio" class="tool-section bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-100 dark:bg-sky-950/90 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
+            #️⃣
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Social Bio Formatter &amp; Viral Hashtag Packs
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Format multi-line bios without Instagram collapsing your line breaks, and grab trending hashtags.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+        <!-- Left: Bio / Caption Line-Break Formatter -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <label for="bio-editor" class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Bio / Caption Line-Break Editor
+            </label>
+            <button
+              type="button"
+              onclick="insertSampleBio()"
+              class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+            >
+              Load Sample Bio
+            </button>
+          </div>
+
+          <textarea
+            id="bio-editor"
+            rows="6"
+            placeholder="Write your Instagram or TikTok bio with clean line breaks...&#10;&#10;📍 Multan, Pakistan&#10;🚀 Digital Creator &amp; Tech Enthusiast&#10;👇 DM for collaborations"
+            oninput="updateBioCounters()"
+            class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          ></textarea>
+
+          <!-- Live Platform Character Counters -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-center">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Instagram Bio</span>
+              <span id="count-ig" class="text-sm font-extrabold text-slate-800 dark:text-slate-100">0 / 150</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-center">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">TikTok Bio</span>
+              <span id="count-tt" class="text-sm font-extrabold text-slate-800 dark:text-slate-100">0 / 80</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-center">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">X / Twitter</span>
+              <span id="count-x" class="text-sm font-extrabold text-slate-800 dark:text-slate-100">0 / 280</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onclick="copyFormattedBio()"
+              class="flex-1 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+            >
+              <span>📋</span> Format &amp; Copy Bio
+            </button>
+            <button
+              type="button"
+              onclick="document.getElementById('bio-editor').value=''; updateBioCounters();"
+              class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm transition-colors"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Curated Viral Hashtag Packs -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              One-Click Viral Hashtag Packs
+            </span>
+            <span class="text-xs text-slate-400">Tap any pack to copy</span>
+          </div>
+
+          <div id="hashtag-packs-container" class="space-y-3 max-h-[370px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PROMINENT CONTACT US SECTION (mziasiddiqui1@gmail.com)               -->
+    <!-- =================================================================== -->
+    <section id="contact-section" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+            <span>📬</span> Contact Us &amp; Support
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Need Help, Feedback, or Business Inquiries?
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Have a suggestion for a new tool, spotted a bug, or want to collaborate? Reach out directly via email—we respond promptly!
+          </p>
+          <div class="pt-1 flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
+            <span>📧 Official Gmail:</span>
+            <a href="mailto:mziasiddiqui1@gmail.com" class="text-emerald-600 dark:text-emerald-400 hover:underline select-all">
+              mziasiddiqui1@gmail.com
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+          <a
+            href="mailto:mziasiddiqui1@gmail.com?subject=QuickSocial%20Toolkit%20Inquiry"
+            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all text-center flex items-center justify-center gap-2"
+          >
+            <span>✉️</span> Email Us Now
+          </a>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              onclick="copyTextToClipboard('mziasiddiqui1@gmail.com', 'Gmail copied: mziasiddiqui1@gmail.com')"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition-colors"
+            >
+              📋 Copy Gmail
+            </button>
+            <button
+              type="button"
+              onclick="openModal('modal-contact')"
+              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition-colors"
+            >
+              📝 Quick Form
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM AD MONETIZATION SLOT (AdSense / Adsterra Ready)                -->
+  <!-- ===================================================================== -->
+  <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 pb-6">
+    <div id="ad-slot-bottom" class="w-full min-h-[72px] sm:min-h-[90px] rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-100/70 dark:bg-slate-900/50 flex flex-col items-center justify-center text-center p-3">
+      <!-- PASTE GOOGLE ADSENSE OR ADSTERRA FOOTER BANNER CODE HERE -->
+      <span class="text-[11px] uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-500">
+        Advertisement Slot • 728×90 / Responsive Footer
+      </span>
+      <span class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+        AdSense / Adsterra Ready
+      </span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (With Guidelines, Privacy Policy & Contact Us Links)           -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 py-7">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="text-center md:text-left space-y-1">
+        <p class="font-medium">
+          © <span id="footer-year"></span> <strong class="text-slate-800 dark:text-slate-200">QuickSocial Toolkit</strong>. Built for speed, privacy &amp; creators.
+        </p>
+        <p>
+          100% Client-Side • Your phone numbers, Wi-Fi passwords, and texts never leave your browser.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 font-semibold">
+        <button type="button" onclick="openModal('modal-guidelines')" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+          Guidelines
+        </button>
+        <span class="text-slate-300 dark:text-slate-700">•</span>
+        <button type="button" onclick="openModal('modal-privacy')" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+          Privacy Policy
+        </button>
+        <span class="text-slate-300 dark:text-slate-700">•</span>
+        <button type="button" onclick="openModal('modal-contact')" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+          Contact Us (mziasiddiqui1@gmail.com)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: GUIDELINES (HOW TO USE ALL 5 TOOLS)                          -->
+  <!-- ===================================================================== -->
+  <div
+    id="modal-guidelines"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-guidelines-title"
+    onclick="handleBackdropClick(event, 'modal-guidelines')"
+    class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">📖</span>
+          <h3 id="modal-guidelines-title" class="text-lg font-extrabold text-slate-900 dark:text-white">
+            User Guidelines &amp; How to Use
+          </h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-guidelines')" aria-label="Close Guidelines" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. 💬 Direct WhatsApp Chat &amp; Link Generator</h4>
+          <p>Select your country code (defaults to <strong>Pakistan +92</strong>) and enter the recipient's mobile number. Don't worry about formatting—the tool automatically strips leading zeros (<code class="text-emerald-600 dark:text-emerald-400">0300...</code> → <code class="text-emerald-600 dark:text-emerald-400">92300...</code>), spaces, and dashes. Tap <strong>Open WhatsApp Chat</strong> to message instantly or <strong>Copy Link</strong> for your social bio.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. 🎬 YouTube HD Thumbnail Downloader</h4>
+          <p>Paste any YouTube video or Shorts URL (<code class="text-emerald-600 dark:text-emerald-400">youtube.com/watch?v=...</code>, <code class="text-emerald-600 dark:text-emerald-400">youtu.be/...</code>, or <code class="text-emerald-600 dark:text-emerald-400">/shorts/</code>). The tool extracts Full HD (1280×720), Standard (640×480), and HQ (480×360) cover images ready for instant download.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. 📱 Custom QR Code Generator (Website, WhatsApp, Wi-Fi)</h4>
+          <p>Switch between <strong>Website/Text</strong>, <strong>WhatsApp QR</strong>, or <strong>Wi-Fi QR</strong>. For Wi-Fi QR codes, enter your router's exact Network Name (SSID) and Password—guests can scan the downloaded PNG with their phone camera to connect automatically without typing the password.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. ✨ Stylish Bio &amp; Fancy Fonts Generator</h4>
+          <p>Type any name, clan tag, or profile headline to convert it in real time into 19 Unicode fonts and gaming frames (such as <code class="text-emerald-600 dark:text-emerald-400">꧁༒☬ ... ☬༒꧂</code>). Click <strong>Copy</strong> on any card to paste directly into WhatsApp, Instagram, TikTok, or PUBG/Free Fire.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">5. #️⃣ Social Bio Formatter &amp; Viral Hashtag Packs</h4>
+          <p>Instagram and TikTok often collapse empty lines in bios. Write your bio with multiple lines, check the live character counters (150 for Instagram, 80 for TikTok, 280 for X), and click <strong>Format &amp; Copy Bio</strong>—we insert invisible Braille spaces (<code class="text-emerald-600 dark:text-emerald-400">\u2800</code>) on blank lines so your spacing stays intact.</p>
+        </div>
+
+        <div class="text-xs text-slate-500 dark:text-slate-400 pt-1">
+          <strong>Fair Use Reminder:</strong> Please respect copyright when downloading YouTube thumbnails and avoid sending unsolicited spam messages on WhatsApp.
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeModal('modal-guidelines')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-colors">
+          Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PRIVACY POLICY (ADSENSE-COMPLIANT)                           -->
+  <!-- ===================================================================== -->
+  <div
+    id="modal-privacy"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-privacy-title"
+    onclick="handleBackdropClick(event, 'modal-privacy')"
+    class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🔒</span>
+          <h3 id="modal-privacy-title" class="text-lg font-extrabold text-slate-900 dark:text-white">
+            Privacy Policy — QuickSocial Toolkit
+          </h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-privacy')" aria-label="Close Privacy Policy" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          Effective Date: December 2026 • 100% Client-Side Architecture
+        </p>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">1. Zero Data Collection (100% Browser-Based Processing)</h4>
+          <p>
+            Your privacy is our highest priority. All tools on <strong>QuickSocial Toolkit</strong>—including the Direct WhatsApp Chat Generator, Wi-Fi &amp; WhatsApp QR Code Generator, Fancy Fonts Generator, and Bio Formatter—run <strong>100% locally inside your web browser</strong>. Phone numbers, Wi-Fi network names (SSIDs), Wi-Fi passwords, and custom text are never transmitted to, logged, or stored on any external server or database.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">2. Browser Local Storage</h4>
+          <p>
+            We use your browser's <code class="text-emerald-600 dark:text-emerald-400">localStorage</code> solely to remember your preferred display theme (<strong>Dark Mode</strong> or <strong>Light Mode</strong>). No personally identifiable information (PII) is saved.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">3. Third-Party Services &amp; External Links</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>WhatsApp (<code class="text-emerald-600 dark:text-emerald-400">wa.me</code>):</strong> Clicking "Open WhatsApp Chat" redirects you to WhatsApp's official click-to-chat gateway, governed by WhatsApp's own Privacy Policy.</li>
+            <li><strong>YouTube Thumbnails (<code class="text-emerald-600 dark:text-emerald-400">img.youtube.com</code>):</strong> Thumbnail previews are fetched directly from YouTube's public image CDN using the video ID you provide.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">4. Advertising &amp; Cookies (Google AdSense / Ad Networks)</h4>
+          <p>
+            To keep QuickSocial Toolkit 100% free for everyone, we may display advertisements provided by third-party ad networks such as Google AdSense or Adsterra. These advertising partners may use cookies or web beacons to serve relevant ads based on your visits to this and other websites. You can manage or opt out of personalized advertising via your browser settings or Google's Ad Settings.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">5. Privacy Inquiries &amp; Contact</h4>
+          <p>
+            If you have any questions regarding this Privacy Policy or our data practices, please contact us directly at:
+            <a href="mailto:mziasiddiqui1@gmail.com" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
+              mziasiddiqui1@gmail.com
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeModal('modal-privacy')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-colors">
+          Close Policy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CONTACT US MODAL (mziasiddiqui1@gmail.com)                   -->
+  <!-- ===================================================================== -->
+  <div
+    id="modal-contact"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-contact-title"
+    onclick="handleBackdropClick(event, 'modal-contact')"
+    class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4"
+  >
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">✉️</span>
+          <h3 id="modal-contact-title" class="text-lg font-extrabold text-slate-900 dark:text-white">
+            Contact Us
+          </h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-contact')" aria-label="Close Contact Modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5">
+        <!-- Direct Gmail Card -->
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                Direct Support &amp; Business Email
+              </span>
+              <a href="mailto:mziasiddiqui1@gmail.com" class="text-base font-extrabold text-slate-900 dark:text-white hover:underline break-all">
+                mziasiddiqui1@gmail.com
+              </a>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <a
+              href="mailto:mziasiddiqui1@gmail.com?subject=QuickSocial%20Toolkit%20Support"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs text-center transition-colors"
+            >
+              Email Us Now
+            </a>
+            <button
+              type="button"
+              onclick="copyTextToClipboard('mziasiddiqui1@gmail.com', 'Gmail copied to clipboard!')"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-colors"
+            >
+              📋 Copy Gmail
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Mailto Message Form -->
+        <form onsubmit="sendContactMailto(event)" class="space-y-3.5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Or Compose a Quick Message
+          </p>
+
+          <div>
+            <label for="contact-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Your Name
+            </label>
+            <input
+              id="contact-name"
+              type="text"
+              required
+              placeholder="Enter your name"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label for="contact-subject" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Subject
+            </label>
+            <input
+              id="contact-subject"
+              type="text"
+              required
+              placeholder="e.g. Tool Suggestion / Feedback / Inquiry"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label for="contact-message" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Message
+            </label>
+            <textarea
+              id="contact-message"
+              rows="3"
+              required
+              placeholder="Write your message here..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold text-sm transition-colors"
+          >
+            Send via Email App →
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER                                             -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast-notification"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200"
+  >
+    <div class="px-4 py-3 rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white text-sm font-semibold shadow-xl flex items-center gap-2.5 border border-slate-700 dark:border-emerald-400">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DARK / LIGHT MODE TOGGLE (Persisted in localStorage)
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('quicksocial_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('quicksocial_theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Dark Mode enabled' : 'Light Mode enabled', isDark ? '🌙' : '☀️');
+    });
+
+    // =========================================================================
+    // 2. MODAL MANAGEMENT (Guidelines, Privacy Policy, Contact Us)
+    // =========================================================================
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    // Close open modals on Escape key
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('.app-modal').forEach((modal) => {
+          if (!modal.classList.contains('hidden')) {
+            closeModal(modal.id);
+          }
+        });
+      }
+    });
+
+    // Contact Us Quick Form -> Opens user's mail client pre-filled to mziasiddiqui1@gmail.com
+    function sendContactMailto(event) {
+      event.preventDefault();
+      const name = document.getElementById('contact-name').value.trim();
+      const subject = document.getElementById('contact-subject').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      const mailSubject = encodeURIComponent(`[QuickSocial Toolkit] ${subject}`);
+      const mailBody = encodeURIComponent(`Name: ${name}\n\nMessage:\n${message}`);
+      window.location.href = `mailto:mziasiddiqui1@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+      showToast('Opening your email app...', '✉️');
+    }
+
+    // =========================================================================
+    // 3. TOAST NOTIFICATION & SAFE CLIPBOARD HELPER
+    // =========================================================================
+    let toastTimer = null;
+
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+      if (!text) return;
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      textArea.style.top = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '✅');
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, '✅'));
+        } else {
+          showToast('Please select and copy the text manually.', '⚠️');
+        }
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+
+    // =========================================================================
+    // 4. TOOL TAB SWITCHING
+    // =========================================================================
+    function switchTab(tabKey) {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-tab') === tabKey;
+        if (isMatch) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200/70', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      const sections = {
+        wa: document.getElementById('tool-wa'),
+        yt: document.getElementById('tool-yt'),
+        qr: document.getElementById('tool-qr'),
+        fonts: document.getElementById('tool-fonts'),
+        bio: document.getElementById('tool-bio'),
+      };
+
+      Object.entries(sections).forEach(([key, section]) => {
+        if (tabKey === 'all' || tabKey === key) {
+          section.classList.remove('hidden');
+        } else {
+          section.classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. TOOL 1: DIRECT WHATSAPP CHAT & LINK GENERATOR
+    // =========================================================================
+    function handleWaCountryChange() {
+      const select = document.getElementById('wa-country');
+      const customWrap = document.getElementById('wa-custom-code-wrap');
+      const phoneWrap = document.getElementById('wa-phone-wrap');
+
+      if (select.value === 'custom') {
+        customWrap.classList.remove('hidden');
+        phoneWrap.classList.remove('sm:col-span-7');
+        phoneWrap.classList.add('sm:col-span-4');
+        document.getElementById('wa-custom-code').focus();
+      } else {
+        customWrap.classList.add('hidden');
+        phoneWrap.classList.remove('sm:col-span-4');
+        phoneWrap.classList.add('sm:col-span-7');
+      }
+      updateWaPreview();
+    }
+
+    function setWaTemplate(text) {
+      document.getElementById('wa-message').value = text;
+      updateWaPreview();
+      showToast('Template added!', '💬');
+    }
+
+    function getCleanedWaData() {
+      const countrySelect = document.getElementById('wa-country').value;
+      const rawCode = countrySelect === 'custom'
+        ? document.getElementById('wa-custom-code').value
+        : countrySelect;
+
+      const cleanCode = rawCode.replace(/\D/g, '').replace(/^0+/, '');
+      const rawPhone = document.getElementById('wa-phone').value;
+      let cleanPhone = rawPhone.replace(/\D/g, '').replace(/^0+/, '');
+
+      if (cleanCode && cleanPhone.startsWith(cleanCode) && cleanPhone.length > 10) {
+        cleanPhone = cleanPhone.slice(cleanCode.length);
+      }
+
+      const fullNumber = `${cleanCode}${cleanPhone}`;
+      const message = document.getElementById('wa-message').value.trim();
+      const baseUrl = `https://wa.me/${fullNumber}`;
+      const fullUrl = message ? `${baseUrl}?text=${encodeURIComponent(message)}` : baseUrl;
+
+      return { cleanCode, cleanPhone, fullNumber, fullUrl };
+    }
+
+    function updateWaPreview() {
+      const { cleanCode, cleanPhone, fullNumber, fullUrl } = getCleanedWaData();
+      document.getElementById('wa-clean-badge').textContent = cleanPhone
+        ? `+${fullNumber}`
+        : `+${cleanCode || '92'} ...`;
+      document.getElementById('wa-link-preview').textContent = fullUrl;
+    }
+
+    function openWhatsAppChat() {
+      const { cleanPhone, fullUrl } = getCleanedWaData();
+      if (!cleanPhone || cleanPhone.length < 5) {
+        showToast('Please enter a valid phone number first!', '⚠️');
+        document.getElementById('wa-phone').focus();
+        return;
+      }
+      window.open(fullUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyShareableWaLink() {
+      const { cleanPhone, fullUrl } = getCleanedWaData();
+      if (!cleanPhone || cleanPhone.length < 5) {
+        showToast('Please enter a phone number first!', '⚠️');
+        document.getElementById('wa-phone').focus();
+        return;
+      }
+      copyTextToClipboard(fullUrl, 'Shareable WhatsApp link copied!');
+    }
+
+    // =========================================================================
+    // 6. TOOL 2: YOUTUBE HD THUMBNAIL DOWNLOADER
+    // =========================================================================
+    function parseYoutubeVideoId(url) {
+      if (!url) return null;
+      const trimmed = url.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.+&v=)([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/live\/([a-zA-Z0-9_-]{11})/
+      ];
+
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function loadSampleYoutube() {
+      document.getElementById('yt-url-input').value = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+      extractYoutubeThumbnails(true);
+    }
+
+    function extractYoutubeThumbnails(showFeedback = false) {
+      const input = document.getElementById('yt-url-input').value;
+      const grid = document.getElementById('yt-results-grid');
+      const statusMsg = document.getElementById('yt-status-msg');
+      const videoId = parseYoutubeVideoId(input);
+
+      if (!videoId) {
+        grid.classList.add('hidden');
+        if (showFeedback && input.trim() !== '') {
+          statusMsg.innerHTML = '<span class="text-rose-500 font-semibold">Invalid YouTube URL. Please paste a valid video or Shorts link.</span>';
+          showToast('Invalid YouTube URL!', '⚠️');
+        }
+        return;
+      }
+
+      statusMsg.innerHTML = `Extracted Video ID: <strong class="text-emerald-600 dark:text-emerald-400 font-mono">${videoId}</strong>`;
+
+      const qualities = [
+        {
+          label: 'Full HD (1080p / 720p)',
+          res: '1280 × 720',
+          file: 'maxresdefault.jpg',
+          badge: 'Best Quality',
+          badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+        },
+        {
+          label: 'Standard HD (SD)',
+          res: '640 × 480',
+          file: 'sddefault.jpg',
+          badge: 'Medium',
+          badgeColor: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-400'
+        },
+        {
+          label: 'High Quality (HQ)',
+          res: '480 × 360',
+          file: 'hqdefault.jpg',
+          badge: 'Always Available',
+          badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400'
+        }
+      ];
+
+      grid.innerHTML = qualities.map((q) => {
+        const imgUrl = `https://img.youtube.com/vi/${videoId}/${q.file}`;
+        const fileName = `yt-thumbnail-${videoId}-${q.file}`;
+        return `
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-video bg-slate-200 dark:bg-slate-900 overflow-hidden">
+                <img
+                  src="${imgUrl}"
+                  alt="${q.label}"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='https://placehold.co/640x360/1e293b/94a3b8?text=Resolution+Not+Available';"
+                  class="w-full h-full object-cover"
+                />
+                <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-1 rounded-lg ${q.badgeColor} shadow-sm">
+                  ${q.badge}
+                </span>
+              </div>
+              <div class="p-4 pb-2">
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white">${q.label}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Resolution: ${q.res} • JPG</p>
+              </div>
+            </div>
+            <div class="p-4 pt-2 flex flex-col gap-2">
+              <button
+                type="button"
+                onclick="downloadThumbnailImage('${imgUrl}', '${fileName}')"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5"
+              >
+                <span>⬇️</span> Download Image
+              </button>
+              <button
+                type="button"
+                onclick="copyTextToClipboard('${imgUrl}', 'Thumbnail URL copied!')"
+                class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition-colors"
+              >
+                Copy Image URL
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.classList.remove('hidden');
+      if (showFeedback) showToast('Thumbnails extracted!', '🎬');
+    }
+
+    async function downloadThumbnailImage(url, filename) {
+      try {
+        showToast('Downloading image...', '⏳');
+        const response = await fetch(url, { mode: 'cors' });
+        if (!response.ok) throw new Error('Network response error');
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+        showToast('Thumbnail downloaded!', '✅');
+      } catch (err) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('Opened image in new tab — long-press or right-click to Save!', '🖼️');
+      }
+    }
+
+    // =========================================================================
+    // 7. TOOL 3: CUSTOM QR CODE GENERATOR
+    // =========================================================================
+    let currentQrMode = 'url';
+
+    function switchQrMode(mode) {
+      currentQrMode = mode;
+      document.querySelectorAll('.qr-mode-btn').forEach((btn) => {
+        if (btn.getAttribute('data-qrmode') === mode) {
+          btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-emerald-600', 'dark:text-emerald-400', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-emerald-600', 'dark:text-emerald-400', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+      });
+
+      document.querySelectorAll('.qr-subform').forEach((form) => form.classList.add('hidden'));
+      document.getElementById(`qr-form-${mode}`).classList.remove('hidden');
+      generateQrCode();
+    }
+
+    function getQrPayloadString() {
+      if (currentQrMode === 'url') {
+        return document.getElementById('qr-url-text').value.trim() || 'https://quicksocial.app';
+      }
+
+      if (currentQrMode === 'wa') {
+        const code = document.getElementById('qr-wa-code').value.replace(/\D/g, '').replace(/^0+/, '') || '92';
+        const phone = document.getElementById('qr-wa-phone').value.replace(/\D/g, '').replace(/^0+/, '') || '3001234567';
+        const msg = document.getElementById('qr-wa-msg').value.trim();
+        const base = `https://wa.me/${code}${phone}`;
+        return msg ? `${base}?text=${encodeURIComponent(msg)}` : base;
+      }
+
+      if (currentQrMode === 'wifi') {
+        const ssid = document.getElementById('qr-wifi-ssid').value.trim() || 'MyWiFi';
+        const pass = document.getElementById('qr-wifi-pass').value;
+        const sec = document.getElementById('qr-wifi-sec').value;
+        const escapedSsid = ssid.replace(/([\\;,:"])/g, '\\$1');
+        const escapedPass = pass.replace(/([\\;,:"])/g, '\\$1');
+        return sec === 'nopass'
+          ? `WIFI:T:nopass;S:${escapedSsid};;`
+          : `WIFI:T:${sec};S:${escapedSsid};P:${escapedPass};;`;
+      }
+
+      return 'https://quicksocial.app';
+    }
+
+    function generateQrCode() {
+      const container = document.getElementById('qr-preview-box');
+      const fgColor = document.getElementById('qr-fg-color').value;
+      const bgColor = document.getElementById('qr-bg-color').value;
+      const size = parseInt(document.getElementById('qr-size').value, 10) || 260;
+
+      document.getElementById('qr-fg-hex').textContent = fgColor.toUpperCase();
+      document.getElementById('qr-bg-hex').textContent = bgColor.toUpperCase();
+
+      const payload = getQrPayloadString();
+      document.getElementById('qr-caption').textContent = payload;
+
+      container.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: payload,
+          width: size,
+          height: size,
+          colorDark: fgColor,
+          colorLight: bgColor,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function downloadQrPng() {
+      const container = document.getElementById('qr-preview-box');
+      const canvas = container.querySelector('canvas');
+      const img = container.querySelector('img');
+      let dataUrl = '';
+
+      if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (!dataUrl) {
+        showToast('QR Code is still generating...', '⚠️');
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `quicksocial-qr-${currentQrMode}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('QR Code PNG downloaded!', '⬇️');
+    }
+
+    // =========================================================================
+    // 8. TOOL 4: STYLISH BIO & FANCY FONTS GENERATOR
+    // =========================================================================
+    const NORMAL_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+    const FONT_MAPS = [
+      {
+        name: 'Bold Serif',
+        chars: Array.from('𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗')
+      },
+      {
+        name: 'Bold Italic',
+        chars: Array.from('𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛0123456789')
+      },
+      {
+        name: 'Sans Bold',
+        chars: Array.from('𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵')
+      },
+      {
+        name: 'Sans Bold Italic',
+        chars: Array.from('𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯0123456789')
+      },
+      {
+        name: 'Cursive Script',
+        chars: Array.from('𝒜𝐵𝒞𝒟𝐸𝐹𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏0123456789')
+      },
+      {
+        name: 'Bold Cursive',
+        chars: Array.from('𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃0123456789')
+      },
+      {
+        name: 'Gothic / Fraktur',
+        chars: Array.from('𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷0123456789')
+      },
+      {
+        name: 'Bold Gothic',
+        chars: Array.from('𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟0123456789')
+      },
+      {
+        name: 'Double-Struck',
+        chars: Array.from('𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡')
+      },
+      {
+        name: 'Monospace',
+        chars: Array.from('𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿')
+      },
+      {
+        name: 'Circled Bubbles',
+        chars: Array.from('ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⓪①②③④⑤⑥⑦⑧⑨')
+      },
+      {
+        name: 'Dark Bubbles',
+        chars: Array.from('🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩⓿❶❷❸❹❺❻❼❽❾')
+      },
+      {
+        name: 'Squared Boxes',
+        chars: Array.from('🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉0123456789')
+      },
+      {
+        name: 'Small Caps',
+        chars: Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘQʀꜱᴛᴜᴠᴡxʏᴢ0123456789')
+      },
+      {
+        name: 'Wide Aesthetic',
+        chars: Array.from('ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ０１２３４５６７８９')
+      }
+    ];
+
+    const DECORATIVE_FRAMES = [
+      { name: 'Pro Gamer Crown', wrap: (t) => `꧁༒☬ ${t} ☬༒꧂` },
+      { name: 'Starlight Slash', wrap: (t) => `★彡[ ${t} ]彡★` },
+      { name: 'Royal Brackets', wrap: (t) => `『 ${t} 』` },
+      { name: 'Sparkle Vibe', wrap: (t) => `✨ ･ﾟ✧ ${t} ✧ﾟ･ ✨` }
+    ];
+
+    function transformUnicodeText(text, targetChars) {
+      return Array.from(text).map((ch) => {
+        const idx = NORMAL_CHARS.indexOf(ch);
+        return idx !== -1 && targetChars[idx] ? targetChars[idx] : ch;
+      }).join('');
+    }
+
+    function renderFancyFonts() {
+      const rawInput = document.getElementById('fancy-font-input').value;
+      const sampleText = rawInput.trim() || 'QuickSocial Creator';
+      const grid = document.getElementById('fancy-fonts-grid');
+
+      const fontResults = FONT_MAPS.map((f) => ({
+        label: f.name,
+        output: transformUnicodeText(sampleText, f.chars)
+      }));
+
+      const boldText = transformUnicodeText(sampleText, FONT_MAPS[2].chars);
+      const frameResults = DECORATIVE_FRAMES.map((fr) => ({
+        label: fr.name,
+        output: fr.wrap(boldText)
+      }));
+
+      const allItems = [...fontResults, ...frameResults];
+
+      grid.innerHTML = allItems.map((item, index) => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-emerald-400 dark:hover:border-emerald-600 transition-colors">
+          <div class="min-w-0 flex-1">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              ${item.label}
+            </span>
+            <p id="fancy-out-${index}" class="text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 truncate mt-0.5 select-all">
+              ${item.output}
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="copyFancyItem(${index})"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-600 dark:bg-slate-900 dark:hover:bg-emerald-600 text-slate-700 hover:text-white dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 hover:border-emerald-600 transition-all"
+          >
+            Copy
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyFancyItem(index) {
+      const el = document.getElementById(`fancy-out-${index}`);
+      if (el) copyTextToClipboard(el.textContent.trim(), 'Stylish text copied!');
+    }
+
+    // =========================================================================
+    // 9. TOOL 5: SOCIAL BIO FORMATTER & VIRAL HASHTAG PACKS
+    // =========================================================================
+    const HASHTAG_PACKS = [
+      {
+        category: '🎮 Gaming & Esports',
+        tags: '#gaming #gamer #pubgmobile #freefire #esports #gameplay #livestream #gamingcommunity #proplayer #mobilegaming'
+      },
+      {
+        category: '💻 Tech, AI & Creators',
+        tags: '#tech #artificialintelligence #aitools #contentcreator #digitalcreator #webtools #productivity #techtips #innovation #futuretech'
+      },
+      {
+        category: '💼 Online Business & E-Commerce',
+        tags: '#onlinebusiness #ecommerce #smallbusiness #entrepreneur #digitalmarketing #branding #startup #businessgrowth #hustle #workonline'
+      },
+      {
+        category: '🔥 Motivation & Mindset',
+        tags: '#motivation #mindset #success #discipline #selfimprovement #dailyquotes #focus #hustlehard #goals #nevergiveup'
+      },
+      {
+        category: '🚀 Viral Reels & Shorts',
+        tags: '#viral #trending #explorepage #reels #youtubeshorts #foryou #fyp #viralshorts #trendingshorts #content'
+      }
+    ];
+
+    function renderHashtagPacks() {
+      const container = document.getElementById('hashtag-packs-container');
+      container.innerHTML = HASHTAG_PACKS.map((pack, idx) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${pack.category}</span>
+            <button
+              type="button"
+              onclick="copyHashtagPack(${idx})"
+              class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+            >
+              Copy Pack
+            </button>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed select-all">
+            ${pack.tags}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function copyHashtagPack(idx) {
+      const pack = HASHTAG_PACKS[idx];
+      if (pack) copyTextToClipboard(pack.tags, `${pack.category} hashtags copied!`);
+    }
+
+    function insertSampleBio() {
+      const editor = document.getElementById('bio-editor');
+      editor.value = `✨ Digital Creator & Tech Explorer\n\n📍 Pakistan\n💡 Free Tools, Tips & Tutorials\n👇 DM or WhatsApp for Collabs`;
+      updateBioCounters();
+      showToast('Sample bio loaded!', '📝');
+    }
+
+    function updateBioCounters() {
+      const text = document.getElementById('bio-editor').value;
+      const len = text.length;
+
+      const updateCounterBadge = (id, limit) => {
+        const el = document.getElementById(id);
+        el.textContent = `${len} / ${limit}`;
+        if (len > limit) {
+          el.classList.add('text-rose-500');
+          el.classList.remove('text-slate-800', 'dark:text-slate-100');
+        } else {
+          el.classList.remove('text-rose-500');
+          el.classList.add('text-slate-800', 'dark:text-slate-100');
+        }
+      };
+
+      updateCounterBadge('count-ig', 150);
+      updateCounterBadge('count-tt', 80);
+      updateCounterBadge('count-x', 280);
+    }
+
+    function copyFormattedBio() {
+      const raw = document.getElementById('bio-editor').value;
+      if (!raw.trim()) {
+        showToast('Please write your bio text first!', '⚠️');
+        document.getElementById('bio-editor').focus();
+        return;
+      }
+      // Insert invisible Braille Pattern Blank (\u2800) on empty lines so Instagram/TikTok preserves line breaks
+      const formatted = raw
+        .split('\n')
+        .map((line) => (line.trim() === '' ? '\u2800' : line.trimEnd()))
+        .join('\n');
+
+      copyTextToClipboard(formatted, 'Formatted bio copied with line breaks!');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      initTheme();
+      switchTab('all');
+      updateWaPreview();
+      generateQrCode();
+      renderFancyFonts();
+      renderHashtagPacks();
+      updateBioCounters();
+    });
+  </script>
+</body>
+</html>
